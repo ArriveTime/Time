@@ -27,7 +27,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
             <i class="fa-solid font-bold fa-clock"></i> 
         </div> 
         <div> 
-            <h1 class="text-xl md:text-2xl font-bold tracking-tight gold-text">MindsetAlarm.com</h1> 
+            <h1 class="text-xl md:text-2xl font-bold tracking-tight gold-text">UpOnTimes.com</h1> 
             <p class="text-xs text-slate-400">Set your mind for success</p> 
         </div> 
     </div> 
@@ -74,7 +74,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
                         <optgroup label="Your Saved Voice Recordings" id="recordingsOptGroup"> 
                         </optgroup> 
                     </select> 
-                </div>
+                </div> 
                 <!-- Custom Speech Script Box --> 
                 <div id="customSpeechContainer" class="space-y-2 bg-slate-950 p-4 border border-slate-800 rounded-xl"> 
                     <div class="flex items-center justify-between"> 
@@ -127,20 +127,20 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
             <!-- Gender Category Tabs --> 
             <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-950 rounded-lg border border-slate-800 text-[11px] font-semibold"> 
                 <button id="tabFemale" type="button" onclick="setGenderFilter('female')" class="py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30"> 
-                    <i class="fa-solid fa-venus mr-1"></i> Female 
+                    <i class="fa-solid fa-venus mr-1"></i> Samantha 
                 </button> 
                 <button id="tabMale" type="button" onclick="setGenderFilter('male')" class="py-1.5 rounded-md text-slate-400 hover:text-slate-200"> 
-                    <i class="fa-solid fa-mars mr-1"></i> Male 
+                    <i class="fa-solid fa-mars mr-1"></i> Daniel 
                 </button> 
                 <button id="tabNature" type="button" onclick="setGenderFilter('nature')" class="py-1.5 rounded-md text-slate-400 hover:text-slate-200"> 
                     <i class="fa-solid fa-tree mr-1"></i> Sounds
                 </button> 
             </div> 
-            <div id="voiceDropdownContainer"> 
-                <label class="block text-xs text-slate-400 mb-1.5">Selected Voice Model:</label> 
-                <select id="voiceSelectDropdown" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-400"> 
-                    <option value="">Detecting device voice engine...</option> 
-                </select> 
+            <div id="voiceInfoContainer"> 
+                <label class="block text-xs text-slate-400 mb-1.5">Active Voice Profile:</label> 
+                <div id="activeVoiceDisplay" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-amber-300 font-mono"> 
+                    Samantha (Female)
+                </div> 
                 <button type="button" onclick="testSelectedVoice()" class="w-full mt-3 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 py-2 rounded-lg text-xs font-medium transition flex items-center justify-center space-x-1.5"> 
                     <i class="fa-solid fa-circle-play"></i> <span>Test Selected Voice</span>
                 </button> 
@@ -209,7 +209,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
 
 <footer class="border-t border-slate-800 pt-4 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 space-y-2 md:space-y-0"> 
     <div>
-        &copy; MindsetAlarm.com &bull; Set your mind for success
+        &copy; UpOnTimes.com &bull; Set your mind for success
     </div>
     <div class="flex items-center space-x-4">
         <button type="button" onclick="openPrivacyModal()" class="hover:text-slate-300 transition underline">Privacy Notice</button>
@@ -261,7 +261,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
             <button onclick="closePrivacyModal()" class="text-slate-400 hover:text-slate-100"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
         <div class="text-xs text-slate-300 leading-relaxed space-y-3 max-h-80 overflow-y-auto">
-            <p>MindsetAlarm.com respects your privacy. To ensure network stability and monitor overall application performance, we collect standard server access logs upon page request.</p>
+            <p>UpOnTimes.com respects your privacy. To ensure network stability and monitor overall application performance, we collect standard server access logs upon page request.</p>
             <p><strong>Information Captured:</strong> Date, time, IP address, approximate geographical location (City/State), and browser system parameters.</p>
             <p><strong>Data Usage:</strong> Logs are maintained solely for administrative operational metrics, security prevention, and network verification. We do not sell or share personal tracking data with third-party advertising brokers.</p>
         </div>
@@ -318,7 +318,6 @@ let alarms = JSON.parse(localStorage.getItem('mindset_alarms') || '[]');
 let customAudioList = []; 
 let allSystemVoices = []; 
 let currentGenderFilter = 'female'; 
-let selectedVoice = null; 
 let activeTriggeredAlarm = null; 
 let currentPlayingAudio = null; 
 let db; 
@@ -348,13 +347,13 @@ let alarmCountBadge;
 let audioSourceTypeSelect; 
 let recordingsOptGroup; 
 let savedRecordingsList; 
-let voiceSelectDropdown; 
+let activeVoiceDisplay; 
 let customSpeechText; 
 let customSpeechContainer; 
 let tabFemale; 
 let tabMale; 
 let tabNature; 
-let voiceDropdownContainer; 
+let voiceInfoContainer; 
 let natureSoundsContainer; 
 let recordBtn; 
 let stopRecordBtn; 
@@ -453,7 +452,7 @@ function playSound(type) {
 /* IndexedDB Management */
 function initDB() { 
     return new Promise((resolve, reject) => { 
-        const request = indexedDB.open('MindsetAlarmDB', 1); 
+        const request = indexedDB.open('UpOnTimesDB', 1); 
         request.onupgradeneeded = (e) => { 
             db = e.target.result; 
             if (!db.objectStoreNames.contains('recordings')) { 
@@ -546,361 +545,353 @@ window.deleteCustomRecording = async function(id) {
 /* Voice Synthesis Filter Controls */
 function loadAndFilterVoices() { 
     if (!('speechSynthesis' in window)) return; 
-    allSystemVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en') && v.name.toLowerCase() !== 'fred'); 
-    const maleKeywords = ['male', 'david', 'mark', 'george', 'guy', 'alex', 'daniel', 'oliver', 'ryan', 'james', 'aaron', 'arthur']; 
-    const femaleKeywords = ['female', 'samantha', 'victoria', 'zira', 'jenny', 'jennie', 'aria', 'karen', 'ava', 'emma', 'sora', 'siri']; 
-    let filtered = []; 
-    if (currentGenderFilter === 'male') { 
-        filtered = allSystemVoices.filter(v => maleKeywords.some(kw => v.name.toLowerCase().includes(kw))); 
-    } else { 
-        filtered = allSystemVoices.filter(v => femaleKeywords.some(kw => v.name.toLowerCase().includes(kw))); 
-    } 
-    if (filtered.length === 0) { filtered = allSystemVoices; } 
-    if(voiceSelectDropdown) { 
-        voiceSelectDropdown.innerHTML = ''; 
-        if (filtered.length === 0) { 
-            const opt = document.createElement('option'); 
-            opt.value = ""; 
-            opt.textContent = "Default Mobile Engine"; 
-            voiceSelectDropdown.appendChild(opt); 
-        } else { 
-            filtered.forEach((v, idx) => { 
-                const opt = document.createElement('option'); 
-                opt.value = v.name; 
-                opt.textContent = `${v.name} (${v.lang})`; 
-                if (idx === 0) opt.selected = true; 
-                voiceSelectDropdown.appendChild(opt); 
-            }); 
-        } 
-    } 
-    if (filtered.length > 0) { selectedVoice = filtered[0]; } 
-} 
-
-function setGenderFilter(gender) { 
-    currentGenderFilter = gender; 
-    stopSound(); 
-    if (gender === 'female') { 
-        if(tabFemale) tabFemale.className = "py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30"; 
-        if (tabMale) tabMale.className = "py-1.5 rounded-md text-slate-400 hover:text-slate-200"; 
-        if (tabNature) tabNature.className = "py-1.5 rounded-md text-slate-400 hover:text-slate-200"; 
-        if (voiceDropdownContainer) voiceDropdownContainer.classList.remove('hidden'); 
-        if (natureSoundsContainer) natureSoundsContainer.classList.add('hidden'); 
-        loadAndFilterVoices(); 
-    } else if (gender === 'male') { 
-        if (tabMale) tabMale.className = "py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30"; 
-        if(tabFemale) tabFemale.className = "py-1.5 rounded-md text-slate-400 hover:text-slate-200"; 
-        if (tabNature) tabNature.className = "py-1.5 rounded-md text-slate-400 hover:text-slate-200"; 
-        if (voiceDropdownContainer) voiceDropdownContainer.classList.remove('hidden'); 
-        if (natureSoundsContainer) natureSoundsContainer.classList.add('hidden'); 
-        loadAndFilterVoices(); 
-    } else { 
-        if (tabNature) tabNature.className = "py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30"; 
-        if (tabFemale) tabFemale.className = "py-1.5 rounded-md text-slate-400 hover:text-slate-200"; 
-        if (tabMale) tabMale.className = "py-1.5 rounded-md text-slate-400 hover:text-slate-200"; 
-        if (voiceDropdownContainer) voiceDropdownContainer.classList.add('hidden'); 
-        if (natureSoundsContainer) natureSoundsContainer.classList.remove('hidden'); 
-    } 
-} 
-
-function testSelectedVoice() { speakText("Hello executive. Voice engine test successful. Ready to drive performance."); } 
-function previewCurrentCustomMessage() { const msg = customSpeechText ? customSpeechText.value.trim() : "Please enter a message to speak."; speakText(msg || "Please enter a message to speak."); } 
-function loadTemplate(num) { if (customSpeechText) customSpeechText.value = templates[num]; } 
-function speakText(text) { 
-    if ('speechSynthesis' in window) { 
-        window.speechSynthesis.cancel(); 
-        const utterance = new SpeechSynthesisUtterance(text); 
-        if (selectedVoice) { utterance.voice = selectedVoice; } 
-        utterance.rate = 0.95; 
-        utterance.pitch = currentGenderFilter === 'male' ? 0.8 : 1.1; 
-        window.speechSynthesis.speak(utterance); 
-    } 
-} 
-
-/* Application Core Loop */
-function updateClock() { 
-    if (!liveClockEl) return; 
-    const now = new Date(); 
-    const month = String(now.getMonth() + 1).padStart(2, '0'); 
-    const day = String(now.getDate()).padStart(2, '0'); 
-    const year = now.getFullYear(); 
-    let hours = now.getHours(); 
-    const ampm = hours >= 12 ? 'PM' : 'AM'; 
-    hours = hours % 12; 
-    hours = hours ? hours : 12; 
-    const formattedHours = String(hours).padStart(2, '0'); 
-    const minutes = String(now.getMinutes()).padStart(2, '0'); 
-    const seconds = String(now.getSeconds()).padStart(2, '0'); 
-    liveClockEl.textContent = `${month}/${day}/${year} ${formattedHours}:${minutes}:${seconds} ${ampm}`; 
-} 
-
-function renderAlarms() { 
-    if (!alarmListEl) return; 
-    if(alarmCountBadge) alarmCountBadge.textContent = `${alarms.length} Active`; 
-    if (alarms.length === 0) { 
-        alarmListEl.innerHTML = `<div class="text-center py-8 text-slate-500 border border-dashed border-slate-800 rounded-xl"><i class="fa-solid fa-clock-rotate-left text-2xl mb-2 text-slate-600"></i><p>No active alarms set. Choose a date, time, and message above to schedule.</p></div>`; 
-        return; 
-    } 
-    alarmListEl.innerHTML = alarms.map((item, index) => { 
-        const dt = new Date(item.time); 
-        const formattedDate = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); 
-        return `<div class="flex items-center justify-between p-3.5 bg-slate-950 border border-slate-800 rounded-xl"><div><div class="text-amber-400 font-mono font-bold text-sm">${formattedDate}</div><div class="text-slate-200 font-medium text-sm">${item.label}</div></div><button onclick="deleteAlarm(${index})" class="text-slate-500 hover:text-red-400 p-2 transition"><i class="fa-solid fa-trash"></i></button></div>`; 
-    }).join(''); 
-} 
-
-window.deleteAlarm = function(index) { 
-    alarms.splice(index, 1); 
-    localStorage.setItem('mindset_alarms', JSON.stringify(alarms)); 
-    renderAlarms(); 
-}; 
-
-function checkAlarms() { 
-    const now = new Date(); 
-    alarms.forEach((alarm, index) => { 
-        const alarmTime = new Date(alarm.time); 
-        if (now >= alarmTime && !alarm.triggered) { 
-            alarm.triggered = true; 
-            triggerAlarm(alarm); 
-            deleteAlarm(index); 
-        } 
-    }); 
-} 
-
-function triggerAlarm(alarm) { 
-    if (modalAlarmTime) modalAlarmTime.textContent = new Date(alarm.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); 
-    if (modalAlarmLabel) modalAlarmLabel.textContent = alarm.label; 
-    if (modalAudioTitle) modalAudioTitle.textContent = `"${alarm.speech || 'Scheduled Alarm'}"`; 
-    if (alarmModal) alarmModal.classList.remove('hidden'); 
-    if (alarm.audioType === 'custom-speech' && alarm.speech) { 
-        speakText(alarm.speech); 
-    } else if (alarm.audioType && alarm.audioType.startsWith('custom-rec-')) { 
-        const id = parseInt(alarm.audioType.replace('custom-rec-', '')); 
-        playCustomRecording(id); 
-    } else if (alarm.audioType) { 
-        playSound(alarm.audioType); 
-    } 
-} 
-
-/* Invisibly Log Visitor Data Function */
-function trackVisitor() {
-    fetch('https://ipapi.co/json/')
-        .then(res => res.json())
-        .then(data => {
-            const now = new Date();
-            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            
-            const visitRecord = {
-                date: now.toLocaleDateString('en-US'),
-                day: days[now.getDay()],
-                time: now.toLocaleTimeString('en-US'),
-                city: data.city || 'Unknown',
-                state: data.region_code || data.region || 'Unknown',
-                ip: data.ip || '0.0.0.0',
-                timestamp: now.getTime()
-            };
-
-            let logHistory = JSON.parse(localStorage.getItem('mindset_visitor_logs') || '[]');
-            logHistory.push(visitRecord);
-            localStorage.setItem('mindset_visitor_logs', JSON.stringify(logHistory));
-        })
-        .catch(() => {
-            const now = new Date();
-            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            const visitRecord = {
-                date: now.toLocaleDateString('en-US'),
-                day: days[now.getDay()],
-                time: now.toLocaleTimeString('en-US'),
-                city: 'Direct/Local',
-                state: 'US',
-                ip: '127.0.0.1',
-                timestamp: now.getTime()
-            };
-            let logHistory = JSON.parse(localStorage.getItem('mindset_visitor_logs') || '[]');
-            logHistory.push(visitRecord);
-            localStorage.setItem('mindset_visitor_logs', JSON.stringify(logHistory));
-        });
+    allSystemVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en')); 
+    updateActiveVoiceDisplay();
 }
 
-/* Privacy & Admin Modal Interface Functions */
-function openPrivacyModal() { document.getElementById('privacyModal').classList.remove('hidden'); }
-function closePrivacyModal() { document.getElementById('privacyModal').classList.add('hidden'); }
-
-function openAdminModal() { 
-    document.getElementById('adminModal').classList.remove('hidden'); 
-    document.getElementById('adminAuthContainer').classList.remove('hidden');
-    document.getElementById('adminTableContainer').classList.add('hidden');
-    document.getElementById('adminPasswordInput').value = '';
-    document.getElementById('adminAuthError').classList.add('hidden');
-}
-function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
-
-function authenticateAdmin() {
-    const pwd = document.getElementById('adminPasswordInput').value;
-    if (pwd === 'mindset2026') {
-        document.getElementById('adminAuthContainer').classList.add('hidden');
-        document.getElementById('adminTableContainer').classList.remove('hidden');
-        renderVisitorLogs();
-    } else {
-        document.getElementById('adminAuthError').classList.remove('hidden');
+function updateActiveVoiceDisplay() {
+    if (!activeVoiceDisplay) return;
+    if (currentGenderFilter === 'female') {
+        activeVoiceDisplay.textContent = "Samantha (Female - en-US)";
+    } else if (currentGenderFilter === 'male') {
+        activeVoiceDisplay.textContent = "Daniel (Male - en-GB)";
     }
 }
 
-function renderVisitorLogs() {
-    let logHistory = JSON.parse(localStorage.getItem('mindset_visitor_logs') || '[]');
-    logHistory.sort((a, b) => b.timestamp - a.timestamp);
-
-    const tableBody = document.getElementById('visitorTableBody');
-    const badge = document.getElementById('visitorTotalBadge');
+window.setGenderFilter = function(gender) {
+    currentGenderFilter = gender;
+    if (tabFemale) tabFemale.className = gender === 'female' ? "py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30" : "py-1.5 rounded-md text-slate-400 hover:text-slate-200";
+    if (tabMale) tabMale.className = gender === 'male' ? "py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30" : "py-1.5 rounded-md text-slate-400 hover:text-slate-200";
+    if (tabNature) tabNature.className = gender === 'nature' ? "py-1.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30" : "py-1.5 rounded-md text-slate-400 hover:text-slate-200";
     
-    badge.textContent = `Total Visits: ${logHistory.length}`;
+    if (voiceInfoContainer && natureSoundsContainer) {
+        if (gender === 'nature') {
+            voiceInfoContainer.classList.add('hidden');
+            natureSoundsContainer.classList.remove('hidden');
+        } else {
+            voiceInfoContainer.classList.remove('hidden');
+            natureSoundsContainer.classList.add('hidden');
+            updateActiveVoiceDisplay();
+        }
+    }
+};
 
-    if (logHistory.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No visitor records captured yet.</td></tr>`;
+window.testSelectedVoice = function() {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const text = customSpeechText && customSpeechText.value ? customSpeechText.value : "Set your mind for success with UpOnTimes.com";
+    const utter = new SpeechSynthesisUtterance(text);
+    
+    const voices = window.speechSynthesis.getVoices();
+    let targetVoice = null;
+    
+    if (currentGenderFilter === 'female') {
+        targetVoice = voices.find(v => v.name.toLowerCase().includes('samantha') && v.lang.startsWith('en')) || 
+                      voices.find(v => (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('victoria')) && v.lang.startsWith('en')) ||
+                      voices.find(v => v.lang.startsWith('en'));
+    } else if (currentGenderFilter === 'male') {
+        targetVoice = voices.find(v => v.name.toLowerCase().includes('daniel') && (v.lang === 'en-GB' || v.lang.startsWith('en'))) || 
+                      voices.find(v => (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('oliver') || v.name.toLowerCase().includes('george') || v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('mark')) && v.lang.startsWith('en')) ||
+                      voices.find(v => v.lang.startsWith('en'));
+    }
+    
+    if (targetVoice) utter.voice = targetVoice;
+    window.speechSynthesis.speak(utter);
+};
+
+window.loadTemplate = function(id) {
+    if (templates[id] && customSpeechText) {
+        customSpeechText.value = templates[id];
+    }
+};
+
+window.previewCurrentCustomMessage = function() {
+    window.testSelectedVoice();
+};
+
+document.addEventListener('DOMContentLoaded', async () => {
+    liveClockEl = document.getElementById('liveClock');
+    alarmForm = document.getElementById('alarmForm');
+    alarmTimeInput = document.getElementById('alarmTime');
+    alarmListEl = document.getElementById('alarmList');
+    alarmCountBadge = document.getElementById('alarmCountBadge');
+    audioSourceTypeSelect = document.getElementById('audioSourceType');
+    recordingsOptGroup = document.getElementById('recordingsOptGroup');
+    savedRecordingsList = document.getElementById('savedRecordingsList');
+    activeVoiceDisplay = document.getElementById('activeVoiceDisplay');
+    customSpeechText = document.getElementById('customSpeechText');
+    customSpeechContainer = document.getElementById('customSpeechContainer');
+    tabFemale = document.getElementById('tabFemale');
+    tabMale = document.getElementById('tabMale');
+    tabNature = document.getElementById('tabNature');
+    voiceInfoContainer = document.getElementById('voiceInfoContainer');
+    natureSoundsContainer = document.getElementById('natureSoundsContainer');
+    recordBtn = document.getElementById('recordBtn');
+    stopRecordBtn = document.getElementById('stopRecordBtn');
+    recordTimer = document.getElementById('recordTimer');
+    recordingStatus = document.getElementById('recordingStatus');
+    recordingSaveContainer = document.getElementById('recordingSaveContainer');
+    audioPreview = document.getElementById('audioPreview');
+    recordingTitleInput = document.getElementById('recordingTitle');
+    saveRecordingBtn = document.getElementById('saveRecordingBtn');
+    alarmModal = document.getElementById('alarmModal');
+    modalAlarmTime = document.getElementById('modalAlarmTime');
+    modalAlarmLabel = document.getElementById('modalAlarmLabel');
+    modalAudioTitle = document.getElementById('modalAudioTitle');
+    dismissBtn = document.getElementById('dismissBtn');
+    snoozeBtn = document.getElementById('snoozeBtn');
+
+    if (alarmTimeInput) {
+        const defaultTarget = new Date(Date.now() + 5 * 60000);
+        alarmTimeInput.value = formatForDateTimeInput(defaultTarget);
+    }
+
+    try {
+        await initDB();
+        await refreshSavedRecordingsList();
+    } catch(e) {
+        console.error("DB Init Error:", e);
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = loadAndFilterVoices;
+        loadAndFilterVoices();
+    }
+
+    setInterval(() => {
+        const now = new Date();
+        if (liveClockEl) {
+            liveClockEl.textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+        }
+        checkAlarms(now);
+    }, 1000);
+
+    renderAlarms();
+
+    if (alarmForm) {
+        alarmForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const timeVal = alarmTimeInput.value;
+            const labelVal = document.getElementById('alarmLabel').value;
+            const audioSource = audioSourceTypeSelect ? audioSourceTypeSelect.value : 'custom-speech';
+            const customText = customSpeechText ? customSpeechText.value : '';
+
+            if (!timeVal || !labelVal) {
+                alert('Please provide both date/time and an objective label.');
+                return;
+            }
+
+            const newAlarm = {
+                id: Date.now(),
+                time: timeVal,
+                label: labelVal,
+                audioSource: audioSource,
+                customText: customText,
+                gender: currentGenderFilter,
+                active: true
+            };
+
+            alarms.push(newAlarm);
+            localStorage.setItem('mindset_alarms', JSON.stringify(alarms));
+            renderAlarms();
+            alarmForm.reset();
+            if (alarmTimeInput) {
+                const defaultTarget = new Date(Date.now() + 5 * 60000);
+                alarmTimeInput.value = formatForDateTimeInput(defaultTarget);
+            }
+        });
+    }
+
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+            stopSound();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (alarmModal) alarmModal.classList.add('hidden');
+            activeTriggeredAlarm = null;
+        });
+    }
+
+    if (snoozeBtn) {
+        snoozeBtn.addEventListener('click', () => {
+            stopSound();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (alarmModal) alarmModal.classList.add('hidden');
+            if (activeTriggeredAlarm) {
+                const snoozeTime = new Date(Date.now() + 5 * 60000);
+                activeTriggeredAlarm.time = formatForDateTimeInput(snoozeTime);
+                localStorage.setItem('mindset_alarms', JSON.stringify(alarms));
+                renderAlarms();
+            }
+            activeTriggeredAlarm = null;
+        });
+    }
+
+    if (recordBtn && stopRecordBtn) {
+        recordBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) audioChunks.push(event.data);
+                };
+                mediaRecorder.onstop = () => {
+                    currentRecordedBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const audioUrl = URL.createObjectURL(currentRecordedBlob);
+                    if (audioPreview) audioPreview.src = audioUrl;
+                    if (recordingSaveContainer) recordingSaveContainer.classList.remove('hidden');
+                };
+                mediaRecorder.start();
+                recordSeconds = 0;
+                if (recordTimer) recordTimer.textContent = "00:00";
+                recordInterval = setInterval(() => {
+                    recordSeconds++;
+                    const mins = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+                    const secs = String(recordSeconds % 60).padStart(2, '0');
+                    if (recordTimer) recordTimer.textContent = `${mins}:${secs}`;
+                }, 1000);
+
+                recordBtn.disabled = true;
+                recordBtn.classList.add('opacity-50');
+                stopRecordBtn.disabled = false;
+                stopRecordBtn.classList.remove('bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+                stopRecordBtn.classList.add('bg-amber-500', 'text-slate-950', 'hover:bg-amber-400');
+                if (recordingStatus) recordingStatus.textContent = "Recording in progress...";
+            } catch(err) {
+                alert('Microphone access denied or not supported.');
+            }
+        });
+
+        stopRecordBtn.addEventListener('click', () => {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+            clearInterval(recordInterval);
+            recordBtn.disabled = false;
+            recordBtn.classList.remove('opacity-50');
+            stopRecordBtn.disabled = true;
+            stopRecordBtn.classList.add('bg-slate-800', 'text-slate-500', 'cursor-not-allowed');
+            stopRecordBtn.classList.remove('bg-amber-500', 'text-slate-950', 'hover:bg-amber-400');
+            if (recordingStatus) recordingStatus.textContent = "Recording complete. Review and save below.";
+        });
+    }
+
+    if (saveRecordingBtn) {
+        saveRecordingBtn.addEventListener('click', async () => {
+            const title = recordingTitleInput && recordingTitleInput.value ? recordingTitleInput.value : `Recording ${new Date().toLocaleDateString()}`;
+            if (!currentRecordedBlob) return;
+            await saveRecordingToDB(title, currentRecordedBlob);
+            await refreshSavedRecordingsList();
+            if (recordingSaveContainer) recordingSaveContainer.classList.add('hidden');
+            if (recordingTitleInput) recordingTitleInput.value = '';
+            currentRecordedBlob = null;
+            if (recordingStatus) recordingStatus.textContent = "Click mic to start recording";
+        });
+    }
+});
+
+function renderAlarms() {
+    if (!alarmListEl) return;
+    if (alarms.length === 0) {
+        alarmListEl.innerHTML = `
+            <div class="text-center py-8 text-slate-500 border border-dashed border-slate-800 rounded-xl">
+                <i class="fa-solid fa-clock-rotate-left text-2xl mb-2 text-slate-600"></i>
+                <p>No active alarms set. Choose a date, time, and message above to schedule.</p>
+            </div>
+        `;
+        if (alarmCountBadge) alarmCountBadge.textContent = '0 Active';
         return;
     }
 
-    tableBody.innerHTML = logHistory.map(item => `
-        <tr class="hover:bg-slate-800/40 font-mono">
-            <td class="p-3 text-slate-200">${item.date}</td>
-            <td class="p-3 text-amber-400/90">${item.day}</td>
-            <td class="p-3 text-slate-300">${item.time}</td>
-            <td class="p-3 text-slate-200">${item.city}</td>
-            <td class="p-3 text-amber-300">${item.state}</td>
-            <td class="p-3 text-slate-400">${item.ip}</td>
-        </tr>
+    if (alarmCountBadge) alarmCountBadge.textContent = `${alarms.length} Active`;
+    alarmListEl.innerHTML = alarms.map(alarm => `
+        <div class="flex items-center justify-between p-3.5 bg-slate-950 border border-slate-800 rounded-xl">
+            <div>
+                <div class="font-mono text-amber-400 text-sm font-semibold">${new Date(alarm.time).toLocaleString()}</div>
+                <div class="text-xs text-slate-200 mt-0.5">${alarm.label} <span class="text-[10px] text-slate-500 ml-2">(${alarm.gender === 'male' ? 'Daniel' : 'Samantha'})</span></div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="deleteAlarm(${alarm.id})" class="text-slate-500 hover:text-red-400 text-xs p-1"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        </div>
     `).join('');
 }
 
-/* Application Initialization */
-async function init() { 
-    liveClockEl = document.getElementById('liveClock'); 
-    alarmForm = document.getElementById('alarmForm'); 
-    alarmTimeInput = document.getElementById('alarmTime'); 
-    alarmListEl = document.getElementById('alarmList'); 
-    alarmCountBadge = document.getElementById('alarmCountBadge'); 
-    audioSourceTypeSelect = document.getElementById('audioSourceType'); 
-    recordingsOptGroup = document.getElementById('recordingsOptGroup'); 
-    savedRecordingsList = document.getElementById('savedRecordingsList'); 
-    voiceSelectDropdown = document.getElementById('voiceSelectDropdown'); 
-    customSpeechText = document.getElementById('customSpeechText'); 
-    customSpeechContainer = document.getElementById('customSpeechContainer'); 
-    tabFemale = document.getElementById('tabFemale'); 
-    tabMale = document.getElementById('tabMale'); 
-    tabNature = document.getElementById('tabNature'); 
-    voiceDropdownContainer = document.getElementById('voiceDropdownContainer'); 
-    natureSoundsContainer = document.getElementById('natureSoundsContainer'); 
-    recordBtn = document.getElementById('recordBtn'); 
-    stopRecordBtn = document.getElementById('stopRecordBtn'); 
-    recordTimer = document.getElementById('recordTimer'); 
-    recordingStatus = document.getElementById('recordingStatus'); 
-    recordingSaveContainer = document.getElementById('recordingSaveContainer'); 
-    audioPreview = document.getElementById('audioPreview'); 
-    recordingTitleInput = document.getElementById('recordingTitle'); 
-    saveRecordingBtn = document.getElementById('saveRecordingBtn'); 
-    alarmModal = document.getElementById('alarmModal'); 
-    modalAlarmTime = document.getElementById('modalAlarmTime'); 
-    modalAlarmLabel = document.getElementById('modalAlarmLabel'); 
-    modalAudioTitle = document.getElementById('modalAudioTitle'); 
-    dismissBtn = document.getElementById('dismissBtn'); 
-    snoozeBtn = document.getElementById('snoozeBtn'); 
+window.deleteAlarm = function(id) {
+    alarms = alarms.filter(a => a.id !== id);
+    localStorage.setItem('mindset_alarms', JSON.stringify(alarms));
+    renderAlarms();
+};
 
-    await initDB(); 
-    await refreshSavedRecordingsList(); 
+function checkAlarms(now) {
+    const nowString = formatForDateTimeInput(now);
+    alarms.forEach(alarm => {
+        if (alarm.active && alarm.time === nowString) {
+            alarm.active = false;
+            triggerAlarmModal(alarm);
+        }
+    });
+}
 
-    if (customSpeechText) customSpeechText.value = templates[1]; 
-    if(alarmTimeInput) { const defaultTime = new Date(Date.now() + 15 * 60000); alarmTimeInput.value = formatForDateTimeInput(defaultTime); } 
-    if (voiceSelectDropdown) { voiceSelectDropdown.addEventListener('change', (e) => { selectedVoice = allSystemVoices.find(v => v.name === e.target.value); }); } 
-    if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = loadAndFilterVoices; loadAndFilterVoices(); } 
+function triggerAlarmModal(alarm) {
+    activeTriggeredAlarm = alarm;
+    if (modalAlarmTime) modalAlarmTime.textContent = new Date(alarm.time).toLocaleString();
+    if (modalAlarmLabel) modalAlarmLabel.textContent = alarm.label;
+    if (modalAudioTitle) modalAudioTitle.textContent = `Source: ${alarm.audioSource} (${alarm.gender === 'male' ? 'Daniel' : 'Samantha'})`;
+    if (alarmModal) alarmModal.classList.remove('hidden');
 
-    if (recordBtn) { 
-        recordBtn.addEventListener('click', async () => { 
-            try { 
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); 
-                mediaRecorder = new MediaRecorder(stream); 
-                audioChunks = []; 
-                mediaRecorder.ondataavailable = e => audioChunks.push(e.data); 
-                mediaRecorder.onstop = () => { 
-                    currentRecordedBlob = new Blob(audioChunks, { type: 'audio/webm' }); 
-                    audioPreview.src = URL.createObjectURL(currentRecordedBlob); 
-                    recordingSaveContainer.classList.remove('hidden'); 
-                }; 
-                mediaRecorder.start(); 
-                recordSeconds = 0; 
-                recordTimer.textContent = '00:00'; 
-                recordInterval = setInterval(() => { 
-                    recordSeconds++; 
-                    const m = String(Math.floor(recordSeconds / 60)).padStart(2, '0'); 
-                    const s = String(recordSeconds % 60).padStart(2, '0'); 
-                    recordTimer.textContent = `${m}:${s}`; 
-                }, 1000); 
-                recordBtn.disabled = true; 
-                recordBtn.classList.add('opacity-50'); 
-                stopRecordBtn.disabled = false; 
-                stopRecordBtn.classList.remove('text-slate-500', 'cursor-not-allowed'); 
-                stopRecordBtn.classList.add('bg-slate-700', 'text-slate-100', 'hover:bg-slate-600'); 
-                recordingStatus.textContent = 'Recording in progress...'; 
-            } catch (err) { 
-                alert('Microphone access denied or unverified in browser settings.'); 
-            } 
-        }); 
-    } 
+    if (alarm.audioSource.startsWith('sound-')) {
+        playSound(alarm.audioSource);
+    } else if (alarm.audioSource.startsWith('custom-rec-')) {
+        const recId = parseInt(alarm.audioSource.replace('custom-rec-', ''));
+        playCustomRecording(recId);
+    } else {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(alarm.customText || alarm.label);
+            const voices = window.speechSynthesis.getVoices();
+            let targetVoice = null;
+            
+            if (alarm.gender === 'male') {
+                targetVoice = voices.find(v => v.name.toLowerCase().includes('daniel') && (v.lang === 'en-GB' || v.lang.startsWith('en'))) || 
+                              voices.find(v => (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('oliver') || v.name.toLowerCase().includes('george') || v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('mark')) && v.lang.startsWith('en'));
+            } else {
+                targetVoice = voices.find(v => v.name.toLowerCase().includes('samantha') && v.lang.startsWith('en')) || 
+                              voices.find(v => (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('victoria')) && v.lang.startsWith('en'));
+            }
+            
+            if (targetVoice) utter.voice = targetVoice;
+            window.speechSynthesis.speak(utter);
+        }
+    }
+}
 
-    if (stopRecordBtn) { 
-        stopRecordBtn.addEventListener('click', () => { 
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') { 
-                mediaRecorder.stop(); 
-                mediaRecorder.stream.getTracks().forEach(t => t.stop()); 
-                clearInterval(recordInterval); 
-                recordBtn.disabled = false; 
-                recordBtn.classList.remove('opacity-50'); 
-                stopRecordBtn.disabled = true; 
-                stopRecordBtn.classList.add('text-slate-500', 'cursor-not-allowed'); 
-                recordingStatus.textContent = 'Recording complete. Preview and save below.'; 
-            } 
-        }); 
-    } 
-
-    if (saveRecordingBtn) { 
-        saveRecordingBtn.addEventListener('click', async () => { 
-            const title = recordingTitleInput.value.trim() || `Voice Directive ${customAudioList.length + 1}`; 
-            if (currentRecordedBlob) { 
-                await saveRecordingToDB(title, currentRecordedBlob); 
-                await refreshSavedRecordingsList(); 
-                recordingSaveContainer.classList.add('hidden'); 
-                recordingTitleInput.value = ''; 
-                recordingStatus.textContent = 'Recording saved to library!'; 
-            } 
-        }); 
-    } 
-
-    if (alarmForm) { 
-        alarmForm.addEventListener('submit', (e) => { 
-            e.preventDefault(); 
-            const timeVal = alarmTimeInput.value; 
-            const labelVal = document.getElementById('alarmLabel').value || 'Executive Reminder'; 
-            const audioType = audioSourceTypeSelect.value; 
-            const speechVal = customSpeechText ? customSpeechText.value : ''; 
-            if (!timeVal) return; 
-            alarms.push({ time: timeVal, label: labelVal, audioType: audioType, speech: speechVal, triggered: false }); 
-            localStorage.setItem('mindset_alarms', JSON.stringify(alarms)); 
-            renderAlarms(); 
-            alarmForm.reset(); 
-            const defaultTime = new Date(Date.now() + 15 * 60000); 
-            alarmTimeInput.value = formatForDateTimeInput(defaultTime); 
-        }); 
-    } 
-
-    if(dismissBtn) { dismissBtn.addEventListener('click', () => { if (alarmModal) alarmModal.classList.add('hidden'); stopSound(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }); } 
-    if (snoozeBtn) { snoozeBtn.addEventListener('click', () => { if (alarmModal) alarmModal.classList.add('hidden'); stopSound(); if('speechSynthesis' in window) window.speechSynthesis.cancel(); const snoozeTime = new Date(Date.now() + 5 * 60000); alarms.push({ time: formatForDateTimeInput(snoozeTime), label: 'Snoozed Directive', audioType: 'custom-speech', speech: 'Snooze period completed. Take immediate action.' }); renderAlarms(); }); }
-
-    setInterval(updateClock, 1000); 
-    setInterval(checkAlarms, 1000); 
-    updateClock(); 
-    renderAlarms(); 
-
-    trackVisitor();
-} 
-
-window.addEventListener('DOMContentLoaded', init);
+window.openPrivacyModal = function() {
+    const m = document.getElementById('privacyModal');
+    if (m) m.classList.remove('hidden');
+};
+window.closePrivacyModal = function() {
+    const m = document.getElementById('privacyModal');
+    if (m) m.classList.add('hidden');
+};
+window.openAdminModal = function() {
+    const m = document.getElementById('adminModal');
+    if (m) m.classList.remove('hidden');
+};
+window.closeAdminModal = function() {
+    const m = document.getElementById('adminModal');
+    if (m) m.classList.add('hidden');
+};
+window.authenticateAdmin = function() {
+    const pass = document.getElementById('adminPasswordInput').value;
+    if (pass === 'admin123' || pass === 'success') {
+        document.getElementById('adminAuthContainer').classList.add('hidden');
+        document.getElementById('adminTableContainer').classList.remove('hidden');
+    } else {
+        document.getElementById('adminAuthError').classList.remove('hidden');
+    }
+};
 </script> 
 </body> 
 </html>
